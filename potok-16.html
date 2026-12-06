@@ -54,11 +54,13 @@ body { margin: 0; background: #f5f4f2; color: var(--ink); }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
 th, td { padding: 12px 14px; border-top: 1px solid var(--line); text-align: center; }
 th { background: #f7f6f5; color: var(--muted); font-size: 12px; font-weight: 750; }
-th:first-child, td:first-child { text-align: left; padding-left: 20px; overflow-wrap: anywhere; }
-th:nth-child(2) { width: 116px; }
+th.place { width: 68px; }
+td:first-child { font-weight: 750; }
+th.participant, td.participant { text-align: left; overflow-wrap: anywhere; }
+th:nth-child(3) { width: 116px; }
 th:last-child { width: 84px; }
-td:first-child { font-weight: 720; }
-td:nth-child(2) { font-weight: 650; }
+td.participant { font-weight: 720; }
+td:nth-child(3) { font-weight: 650; }
 td:last-child { color: var(--orange-dark); font-weight: 850; font-size: 20px; }
 tr[data-leader] { background: #fff3ec; }
 tr[data-leader] td:first-child { box-shadow: inset 4px 0 var(--orange); }
@@ -75,10 +77,10 @@ tr[data-leader] td:first-child { box-shadow: inset 4px 0 var(--orange); }
   .course-group { padding-inline: 8px; font-size: 11px; }
   #status { padding: 0 12px 10px; }
   th, td { padding: 11px 5px; }
-  th:first-child, td:first-child { padding-left: 12px; }
-  th:nth-child(2) { width: 84px; }
+  th.place { width: 48px; }
+  th:nth-child(3) { width: 84px; }
   th:last-child { width: 54px; }
-  td:first-child { font-size: 14px; }
+  td.participant { font-size: 14px; }
   td:last-child { font-size: 18px; }
 }
 </style>
@@ -101,7 +103,7 @@ tr[data-leader] td:first-child { box-shadow: inset 4px 0 var(--orange); }
       </div>
       <p id="status" role="status">Загружаем зачёт курса…</p>
       <table hidden>
-        <thead><tr><th scope="col">Участник</th><th scope="col">Тренировок</th><th scope="col">Баллы</th></tr></thead>
+        <thead><tr><th scope="col" class="place">Место</th><th scope="col" class="participant">Участник</th><th scope="col">Тренировок</th><th scope="col">Баллы</th></tr></thead>
         <tbody></tbody>
       </table>
     </section>
@@ -130,8 +132,9 @@ function loadRating() {
     for (let i = 0; i < data.getNumberOfRows(); i++) {
       const row = body.insertRow();
       if (Number(data.getValue(i, 0)) === 1) row.dataset.leader = "";
-      for (let c = 1; c < 4; c++) {
+      for (let c = 0; c < 4; c++) {
         const cell = row.insertCell();
+        if (c === 1) cell.className = "participant";
         cell.textContent = data.getFormattedValue(i, c);
       }
     }
