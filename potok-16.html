@@ -30,7 +30,7 @@ a{color:#ff994f}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:right;padding:13px 10px;border-top:1px solid var(--line)}
 th{color:var(--muted);font-size:12px}
-th:nth-child(2),td:nth-child(2){text-align:left;overflow-wrap:anywhere}
+th:first-child,td:first-child{text-align:left;overflow-wrap:anywhere}
 td:last-child{font-weight:800;color:#ff994f}
 tr[data-leader] td:first-child{box-shadow:inset 3px 0 var(--accent)}
 @media(max-width:480px){.intro{padding-top:32px}.intro img{width:70px}.toolbar{align-items:flex-start}.actions{width:100%}th,td{padding:10px 6px}}
@@ -40,11 +40,11 @@ tr[data-leader] td:first-child{box-shadow:inset 3px 0 var(--accent)}
   table:not([hidden]),tbody{display:block}
   thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   tbody{display:grid;gap:8px;padding:0 10px 12px}
-  tr{display:grid;grid-template-columns:32px minmax(0,1fr) 64px 54px;gap:6px;align-items:center;background:var(--base);padding:10px 8px;border-radius:10px}
+  tr{display:grid;grid-template-columns:minmax(0,1fr) 76px 55px;gap:6px;align-items:center;background:var(--base);padding:10px 8px;border-radius:10px}
   tr[data-leader]{box-shadow:inset 3px 0 var(--accent)}
-  td,td:nth-child(2){border:0;padding:0;text-align:left}
+  td,td:first-child{border:0;padding:0;text-align:left}
   tr[data-leader] td:first-child{box-shadow:none}
-  td:nth-child(3),td:nth-child(4){text-align:center;font-size:17px}
+  td:nth-child(2),td:nth-child(3){text-align:center;font-size:17px}
   td[data-label]::after{content:attr(data-label);display:block;font-weight:500;font-size:9px;color:var(--muted)}
 }
 </style>
@@ -64,13 +64,12 @@ tr[data-leader] td:first-child{box-shadow:inset 3px 0 var(--accent)}
       <div class="toolbar">
         <h2 id="heading">Зачёт курса</h2>
         <div class="actions">
-          <a href="https://docs.google.com/spreadsheets/d/1I-epy3_bDeviqyylJtcu7vy2-YVIrbp6sc4zcgKbfOc/edit">Открыть Google Таблицу</a>
           <button id="refresh" type="button">Обновить</button>
         </div>
       </div>
       <p id="status" role="status">Загружаем зачёт курса…</p>
       <table hidden>
-        <thead><tr><th scope="col">Место</th><th scope="col">Участник</th><th scope="col">Тренировок</th><th scope="col">Баллы</th></tr></thead>
+        <thead><tr><th scope="col">Участник</th><th scope="col">Тренировок</th><th scope="col">Баллы</th></tr></thead>
         <tbody></tbody>
       </table>
     </section>
@@ -94,7 +93,7 @@ function loadRating() {
     pending = false;
     refresh.disabled = false;
     if (result.isError()) {
-      status.textContent = "Не удалось обновить зачёт. Можно открыть Google Таблицу.";
+      status.textContent = "Не удалось обновить зачёт. Попробуем снова.";
       return;
     }
     const data = result.getDataTable();
@@ -102,7 +101,7 @@ function loadRating() {
     for (let i = 0; i < data.getNumberOfRows(); i++) {
       const row = body.insertRow();
       if (Number(data.getValue(i, 0)) === 1) row.dataset.leader = "";
-      for (let c = 0; c < 4; c++) {
+      for (let c = 1; c < 4; c++) {
         const cell = row.insertCell();
         cell.textContent = data.getFormattedValue(i, c);
         if (c === 2) cell.dataset.label = "Тренировок";
@@ -133,8 +132,7 @@ if (window.google?.charts) {
   });
 } else {
   refresh.disabled = true;
-  status.textContent = "Зачёт доступен в Google Таблице.";
+  status.textContent = "Не удалось загрузить зачёт. Обнови страницу.";
 }
 });</script></body>
 </html>
-
